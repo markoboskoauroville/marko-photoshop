@@ -93,8 +93,23 @@ component_html = f"""
 </div>
 
 <script>
-  const wrap = document.getElementById('wrap');
-  const btn  = document.getElementById('fsbtn');
+  const wrap  = document.getElementById('wrap');
+  const btn   = document.getElementById('fsbtn');
+  const frame = document.getElementById('ppframe');
+
+  // --- Dismiss the start screen by creating a blank canvas the moment Photopea is ready.
+  // Photopea posts the string "done" to us when it has finished loading. We answer with a
+  // script command (its postMessage scripting channel works across origins). Change the
+  // numbers below for a different default canvas: width, height, DPI, name.
+  let started = false;
+  function startEditor() {{
+    if (started) return;
+    started = true;
+    frame.contentWindow.postMessage('app.documents.add(1920, 1080, 72, "Untitled");', '*');
+  }}
+  window.addEventListener('message', function (e) {{
+    if (typeof e.data === 'string' && e.data === 'done') startEditor();
+  }});
 
   function isFs() {{ return document.fullscreenElement || document.webkitFullscreenElement; }}
 
